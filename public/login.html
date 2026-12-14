@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="galaxy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsLog Pro — Sign In</title>
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <script src="/js/theme.js"></script>
+</head>
+<body>
+  <main class="auth-page">
+    <section class="auth-card">
+      <div class="auth-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="brand-mark">OL</div>
+          <div>
+            <div class="brand-title">OpsLog Pro</div>
+            <div class="brand-subtitle">Operations Intelligence Platform</div>
+          </div>
+        </div>
+        <button type="button" id="theme-toggle-btn" class="btn btn-secondary btn-sm" title="Switch Theme">
+          <i data-lucide="palette"></i>
+          <span id="theme-label">Galaxy</span>
+        </button>
+      </div>
+
+      <div id="auth-alert" class="auth-alert hidden"></div>
+
+      <!-- Initial Administrator Setup -->
+      <div id="setup-section" class="hidden">
+        <h1 style="font-size:18px;margin:0 0 6px;">Initial Administrator Setup</h1>
+        <p class="form-help" style="margin:0 0 16px;">No administrator exists yet. Configure your team workspace and primary admin credentials.</p>
+        <form id="setup-form" class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="setup-org">Organization / Team Name</label>
+            <input id="setup-org" class="form-control" type="text" required minlength="2" maxlength="100" value="Operations Command" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="setup-name">Administrator Name</label>
+            <input id="setup-name" class="form-control" type="text" required minlength="2" maxlength="80" placeholder="e.g., Alex Rivera" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="setup-title">Job Title</label>
+            <input id="setup-title" class="form-control" type="text" maxlength="80" value="Operations Manager" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="setup-email">Work Email</label>
+            <input id="setup-email" class="form-control" type="email" required maxlength="120" placeholder="admin@company.com" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="setup-password">Password (min 8 characters)</label>
+            <input id="setup-password" class="form-control" type="password" required minlength="8" maxlength="128" autocomplete="new-password" />
+          </div>
+          <div class="form-group full" style="margin-top:6px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Create Administrator &amp; Launch</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Standard Login -->
+      <div id="login-section" class="hidden">
+        <h1 style="font-size:18px;margin:0 0 6px;">Sign in to your workspace</h1>
+        <p class="form-help" style="margin:0 0 18px;">Record operational issues, monitor SLAs, and track team resolution.</p>
+        <form id="login-form" class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input id="login-email" class="form-control" type="email" required autocomplete="email" placeholder="name@company.com" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="login-password">Password</label>
+            <input id="login-password" class="form-control" type="password" required autocomplete="current-password" placeholder="Enter your password" />
+          </div>
+          <div class="form-group full" style="margin-top:6px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/vendor/lucide/lucide.min.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

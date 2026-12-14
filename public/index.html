@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="galaxy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsLog Pro — Operations Intelligence Platform</title>
+  <link rel="stylesheet" href="/css/themes.css" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <link rel="stylesheet" href="/css/responsive.css" />
+  <script src="/js/theme.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">OL</div>
+        <div style="min-width:0;">
+          <div class="brand-title">OpsLog Pro</div>
+          <div id="org-subtitle" class="brand-subtitle">Operations Team</div>
+        </div>
+      </div>
+
+      <button type="button" id="sidebar-report-btn" class="btn btn-primary sidebar-cta">
+        <i data-lucide="plus-circle"></i>
+        <span>Report Problem</span>
+      </button>
+
+      <div class="nav-section-label">Workspace</div>
+      <nav class="nav-list" id="main-nav">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Executive Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="problems">
+          <i data-lucide="list-checks"></i>
+          <span>Problem Log</span>
+        </button>
+        <button type="button" class="nav-item" data-view="analytics">
+          <i data-lucide="radar"></i>
+          <span>Recurring Intelligence</span>
+        </button>
+        <button type="button" class="nav-item" data-view="reports">
+          <i data-lucide="file-spreadsheet"></i>
+          <span>Reports &amp; Exports</span>
+        </button>
+
+        <div class="nav-section-label admin-only" style="margin-top:8px;">Administration</div>
+        <button type="button" class="nav-item" data-view="team">
+          <i data-lucide="users"></i>
+          <span>Team Workspace</span>
+        </button>
+        <button type="button" class="nav-item admin-only" data-view="settings">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Settings &amp; SLA</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div id="user-avatar" class="avatar">OP</div>
+          <div class="user-meta">
+            <div id="user-name-label" class="user-name">Loading...</div>
+            <div id="user-role-label" class="user-role">...</div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="icon-btn" title="Sign Out">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="icon-btn mobile-only" title="Toggle Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <h1 id="topbar-title" class="topbar-title">Executive Dashboard</h1>
+        </div>
+
+        <div class="topbar-right">
+          <div class="quick-search-wrap">
+            <i data-lucide="search"></i>
+            <input id="global-search-input" class="quick-search-input" type="search" placeholder="Search OPS ID or keyword..." />
+          </div>
+
+          <button type="button" id="theme-toggle-btn" class="btn btn-secondary btn-sm" title="Switch Theme">
+            <i data-lucide="sparkles"></i>
+            <span id="theme-label">Galaxy</span>
+          </button>
+
+          <button type="button" id="notif-toggle-btn" class="icon-btn" title="Notifications">
+            <i data-lucide="bell"></i>
+            <span id="notif-badge" class="notif-badge hidden">0</span>
+          </button>
+
+          <button type="button" id="topbar-report-btn" class="btn btn-primary btn-sm">
+            <i data-lucide="plus"></i>
+            <span>New Issue</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- 1. EXECUTIVE DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="section-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Operational Command Overview</h2>
+              <p class="card-subtitle">Live database metrics, SLA compliance, and operational trends</p>
+            </div>
+            <div class="toolbar-group">
+              <select id="dash-range-preset" class="form-control" style="width:auto;">
+                <option value="all">All Time</option>
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="90">Last 90 Days</option>
+                <option value="custom">Custom Range</option>
+              </select>
+              <input id="dash-start-date" class="form-control hidden" type="date" style="width:auto;" />
+              <input id="dash-end-date" class="form-control hidden" type="date" style="width:auto;" />
+              <button type="button" id="dash-refresh-btn" class="btn btn-secondary btn-sm">
+                <i data-lucide="refresh-cw"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="dash-kpi-grid" class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Total Problems</div><div id="kpi-total" class="kpi-value">—</div><div class="kpi-meta">Selected period</div></div>
+            <div class="kpi-card kpi-warning"><div class="kpi-label">Outstanding</div><div id="kpi-outstanding" class="kpi-value">—</div><div class="kpi-meta">Awaiting triage</div></div>
+            <div class="kpi-card"><div class="kpi-label">In Progress</div><div id="kpi-in-progress" class="kpi-value">—</div><div class="kpi-meta">Actively worked</div></div>
+            <div class="kpi-card kpi-success"><div class="kpi-label">Resolved</div><div id="kpi-resolved" class="kpi-value">—</div><div class="kpi-meta">Closed records</div></div>
+            <div class="kpi-card kpi-danger"><div class="kpi-label">Critical Issues</div><div id="kpi-critical" class="kpi-value">—</div><div class="kpi-meta">Open critical</div></div>
+            <div class="kpi-card kpi-danger"><div class="kpi-label">Overdue Issues</div><div id="kpi-overdue" class="kpi-value">—</div><div class="kpi-meta">SLA exceeded</div></div>
+          </div>
+
+          <div class="perf-strip">
+            <div class="perf-pill"><div class="perf-pill-label">Resolution Rate</div><div id="perf-res-rate" class="perf-pill-val">—</div></div>
+            <div class="perf-pill"><div class="perf-pill-label">Avg Resolution Time</div><div id="perf-avg-time" class="perf-pill-val">—</div></div>
+            <div class="perf-pill"><div class="perf-pill-label">SLA Compliance</div><div id="perf-sla-rate" class="perf-pill-val">—</div></div>
+            <div class="perf-pill"><div class="perf-pill-label">Today's Reports</div><div id="perf-today" class="perf-pill-val">—</div></div>
+            <div class="perf-pill"><div class="perf-pill-label">This Week</div><div id="perf-week" class="perf-pill-val">—</div></div>
+            <div class="perf-pill"><div class="perf-pill-label">This Month</div><div id="perf-month" class="perf-pill-val">—</div></div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card chart-card">
+              <div class="card-header"><h3 class="card-title">Problems by Category</h3></div>
+              <div class="chart-box"><canvas id="chart-categories"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h3 class="card-title">Outstanding vs Resolved</h3></div>
+              <div class="chart-box"><canvas id="chart-status-split"></canvas></div>
+            </div>
+            <div class="card chart-card span-2">
+              <div class="card-header">
+                <h3 class="card-title">Problem Trends</h3>
+                <div class="toolbar-group">
+                  <button type="button" class="btn btn-secondary btn-sm trend-tab active" data-trend="daily">Daily</button>
+                  <button type="button" class="btn btn-secondary btn-sm trend-tab" data-trend="weekly">Weekly</button>
+                  <button type="button" class="btn btn-secondary btn-sm trend-tab" data-trend="monthly">Monthly</button>
+                </div>
+              </div>
+              <div class="chart-box"><canvas id="chart-trends"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h3 class="card-title">Priority Distribution</h3></div>
+              <div class="chart-box"><canvas id="chart-priorities"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h3 class="card-title">Resolution Performance (Target vs Actual Hours)</h3></div>
+              <div class="chart-box"><canvas id="chart-resolution"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Active Attention Queue</h3>
+                <p class="card-subtitle">Most urgent open and overdue issues</p>
+              </div>
+              <button type="button" id="dash-view-all-btn" class="btn btn-secondary btn-sm">Open Full Problem Log</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Issue ID</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>SLA Aging</th>
+                    <th>Assignee</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-attention-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PROBLEM MANAGEMENT WORKSPACE -->
+        <section id="view-problems" class="view-section">
+          <div class="section-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Problem Management Workspace</h2>
+              <p class="card-subtitle">Filter, triage, assign, resolve, and audit operational issues</p>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" id="prob-clear-filters-btn" class="btn btn-secondary btn-sm">Clear Filters</button>
+              <button type="button" id="prob-save-filter-btn" class="btn btn-secondary btn-sm">
+                <i data-lucide="bookmark"></i>
+                <span>Save Filter</span>
+              </button>
+              <button type="button" id="prob-new-btn" class="btn btn-primary btn-sm">
+                <i data-lucide="plus"></i>
+                <span>Report Problem</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-panel">
+            <div class="filter-grid">
+              <div class="form-group">
+                <label class="form-label" for="f-search">Search</label>
+                <input id="f-search" class="form-control" type="search" placeholder="Issue ID, text, notes..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-category">Category</label>
+                <select id="f-category" class="form-control"><option value="">All Categories</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-priority">Priority</label>
+                <select id="f-priority" class="form-control">
+                  <option value="">All Priorities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-status">Status</label>
+                <select id="f-status" class="form-control">
+                  <option value="">All Statuses</option>
+                  <option value="open">All Open (Non-Resolved)</option>
+                  <option value="Outstanding">Outstanding</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="On Hold">On Hold</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-assigned">Assigned Member</label>
+                <select id="f-assigned" class="form-control">
+                  <option value="">Any Assignee</option>
+                  <option value="unassigned">Unassigned</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-reporter">Reporter</label>
+                <select id="f-reporter" class="form-control"><option value="">Any Reporter</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-start">From Date</label>
+                <input id="f-start" class="form-control" type="date" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-end">To Date</label>
+                <input id="f-end" class="form-control" type="date" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="f-sort">Sort By</label>
+                <select id="f-sort" class="form-control">
+                  <option value="created_at:desc">Newest First</option>
+                  <option value="created_at:asc">Oldest First</option>
+                  <option value="priority:asc">Priority (Highest)</option>
+                  <option value="sla_due_at:asc">SLA Due Soonest</option>
+                  <option value="status:asc">Status</option>
+                  <option value="updated_at:desc">Recently Updated</option>
+                </select>
+              </div>
+              <div class="form-group" style="justify-content:flex-end;">
+                <label class="form-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;padding-bottom:8px;">
+                  <input id="f-overdue" type="checkbox" />
+                  <span>Overdue SLA Only</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="saved-filters-bar">
+              <span class="form-help" style="font-weight:600;">Saved Filters:</span>
+              <div id="saved-filters-list" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+          </div>
+
+          <div id="bulk-action-bar" class="bulk-bar hidden">
+            <div><strong id="bulk-count">0</strong> problem(s) selected</div>
+            <div class="toolbar-group">
+              <button type="button" id="bulk-export-csv" class="btn btn-secondary btn-sm">Export Selected CSV</button>
+              <button type="button" id="bulk-export-pdf" class="btn btn-secondary btn-sm">Export Selected PDF</button>
+              <button type="button" id="bulk-clear-btn" class="btn btn-ghost btn-sm">Clear Selection</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input type="checkbox" id="prob-select-all" title="Select All" /></th>
+                  <th>Issue ID</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>SLA &amp; Aging</th>
+                  <th>Reporter</th>
+                  <th>Assigned</th>
+                  <th>Reported</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="problems-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <div id="prob-pagination-info">Showing 0 records</div>
+            <div class="toolbar-group">
+              <button type="button" id="prob-prev-page" class="btn btn-secondary btn-sm">Previous</button>
+              <span id="prob-page-label">Page 1 of 1</span>
+              <button type="button" id="prob-next-page" class="btn btn-secondary btn-sm">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. RECURRING ISSUE INTELLIGENCE -->
+        <section id="view-analytics" class="view-section">
+          <div class="section-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Recurring Issue Intelligence</h2>
+              <p class="card-subtitle">Identify repeated operational bottlenecks, backlog hotspots, and chronic reopenings</p>
+            </div>
+            <div class="toolbar-group">
+              <input id="rec-start-date" class="form-control" type="date" style="width:auto;" />
+              <input id="rec-end-date" class="form-control" type="date" style="width:auto;" />
+              <button type="button" id="rec-refresh-btn" class="btn btn-primary btn-sm">Analyze Range</button>
+            </div>
+          </div>
+
+          <div id="rec-insights-grid" class="insights-grid"></div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Repeated Issue Patterns</h3></div>
+              <div id="rec-clusters-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Categories with Highest Open Backlog</h3></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Category</th><th>Total</th><th>Open</th><th>Overdue</th><th>Avg Hrs</th></tr></thead>
+                  <tbody id="rec-categories-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Longest Unresolved Issues</h3></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Issue</th><th>Description</th><th>Priority</th><th>Age</th></tr></thead>
+                  <tbody id="rec-longest-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Repeatedly Reopened Issues</h3></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Issue</th><th>Description</th><th>Reopens</th><th>Status</th></tr></thead>
+                  <tbody id="rec-reopened-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Team Resolution Performance</h3></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Member</th><th>Role</th><th>Total Assigned</th><th>Open</th><th>Resolved</th><th>Avg Resolution (Hrs)</th></tr></thead>
+                <tbody id="rec-team-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. REPORTING & EXPORTS -->
+        <section id="view-reports" class="view-section">
+          <div class="section-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Reporting &amp; Exports</h2>
+              <p class="card-subtitle">Preview live operational datasets and export executive PDF or CSV reports</p>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" id="rep-download-csv" class="btn btn-secondary">
+                <i data-lucide="download"></i>
+                <span>Export CSV</span>
+              </button>
+              <button type="button" id="rep-download-pdf" class="btn btn-primary">
+                <i data-lucide="file-text"></i>
+                <span>Export PDF Report</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-panel">
+            <div class="filter-grid">
+              <div class="form-group">
+                <label class="form-label" for="rep-type">Report Type</label>
+                <select id="rep-type" class="form-control">
+                  <option value="all">Comprehensive Issue Log</option>
+                  <option value="outstanding">Outstanding Issues Report</option>
+                  <option value="resolved">Resolved Issues Report</option>
+                  <option value="category">Category-Wise Breakdown</option>
+                  <option value="priority">Priority-Wise Breakdown</option>
+                  <option value="team_performance">Team Performance Report</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rep-category">Category</label>
+                <select id="rep-category" class="form-control"><option value="">All Categories</option></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rep-priority">Priority</label>
+                <select id="rep-priority" class="form-control">
+                  <option value="">All Priorities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rep-start">From Date</label>
+                <input id="rep-start" class="form-control" type="date" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="rep-end">To Date</label>
+                <input id="rep-end" class="form-control" type="date" />
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+              <button type="button" id="rep-preview-btn" class="btn btn-secondary btn-sm">Generate Preview</button>
+            </div>
+          </div>
+
+          <div id="rep-summary-strip" class="perf-strip"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Export Preview</h3>
+              <span id="rep-preview-count" class="badge badge-medium">0 records</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead id="rep-preview-thead"></thead>
+                <tbody id="rep-preview-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. TEAM WORKSPACE -->
+        <section id="view-team" class="view-section">
+          <div class="section-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Team Workspace</h2>
+              <p id="team-capacity-label" class="card-subtitle">Operations team roster and workload distribution</p>
+            </div>
+            <button type="button" id="team-add-btn" class="btn btn-primary btn-sm admin-only">
+              <i data-lucide="user-plus"></i>
+              <span>Add Team Member</span>
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Role</th>
+                  <th>Job Title</th>
+                  <th>Open Assigned</th>
+                  <th>Resolved</th>
+                  <th>Status</th>
+                  <th class="admin-only">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="team-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. SETTINGS & SLA (ADMIN) -->
+        <section id="view-settings" class="view-section">
+          <div class="section-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:18px;">Settings, SLA Targets &amp; Backups</h2>
+              <p class="card-subtitle">Configure workspace parameters, SLA hours, categories, and database backups</p>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Workspace Settings</h3></div>
+              <form id="settings-general-form" class="form-grid">
+                <div class="form-group full">
+                  <label class="form-label" for="set-org-name">Organization Name</label>
+                  <input id="set-org-name" class="form-control" type="text" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-capacity">Team Capacity</label>
+                  <input id="set-capacity" class="form-control" type="number" min="1" max="200" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-dup-threshold">Duplicate Threshold (0.1 - 0.9)</label>
+                  <input id="set-dup-threshold" class="form-control" type="number" step="0.05" min="0.1" max="0.9" required />
+                </div>
+                <div class="form-group full" style="display:flex;justify-content:flex-end;">
+                  <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">SLA Targets (Hours)</h3></div>
+              <form id="settings-sla-form">
+                <div id="sla-inputs-list" class="form-grid"></div>
+                <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+                  <button type="submit" class="btn btn-primary btn-sm">Update SLA Targets</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Categories &amp; Subcategories</h3>
+                <button type="button" id="cat-add-btn" class="btn btn-secondary btn-sm">Add Category</button>
+              </div>
+              <div id="settings-categories-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">SQLite Database Backups</h3>
+                <button type="button" id="backup-create-btn" class="btn btn-primary btn-sm">Create Hot Backup</button>
+              </div>
+              <div id="settings-backups-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Notification Center Panel -->
+  <aside id="notif-panel" class="notif-panel" aria-label="Notifications">
+    <div class="modal-header">
+      <h3 class="modal-title" style="font-size:14px;">Notification Center</h3>
+      <button type="button" id="notif-mark-all-btn" class="btn btn-ghost btn-sm">Mark all read</button>
+    </div>
+    <div id="notif-list" class="notif-list"></div>
+  </aside>
+
+  <!-- Modal: Report a Problem -->
+  <div id="report-modal-backdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+      <div class="modal-header">
+        <h3 id="report-modal-title" class="modal-title">Report Operational Problem</h3>
+        <button type="button" class="icon-btn modal-close" data-close="report-modal-backdrop"><i data-lucide="x"></i></button>
+      </div>
+      <form id="report-problem-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="rp-description">Problem Description *</label>
+              <textarea id="rp-description" class="form-control" required minlength="5" maxlength="4000" placeholder="Describe what happened, location/system affected, and immediate operational impact..."></textarea>
+              <div id="rp-duplicates-box" class="dup-alert hidden"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rp-category">Category *</label>
+              <select id="rp-category" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rp-subcategory">Subcategory</label>
+              <select id="rp-subcategory" class="form-control"><option value="">General</option></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rp-priority">Priority *</label>
+              <select id="rp-priority" class="form-control" required>
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rp-due-date">Target Due Date (Optional)</label>
+              <input id="rp-due-date" class="form-control" type="date" />
+            </div>
+            <div class="form-group admin-only">
+              <label class="form-label" for="rp-assign">Assign To (Optional)</label>
+              <select id="rp-assign" class="form-control"><option value="">Unassigned</option></select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="rp-attachments">Attachments (Optional — PNG, JPG, PDF, TXT, CSV, max 5MB each)</label>
+              <input id="rp-attachments" class="form-control" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt,.log,.csv" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close" data-close="report-modal-backdrop">Cancel</button>
+          <button type="submit" id="rp-submit-btn" class="btn btn-primary">Submit Problem Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Problem Detail View -->
+  <div id="detail-modal-backdrop" class="modal-backdrop">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="detail-issue-id">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h3 id="detail-issue-id" class="modal-title" style="font-family:monospace;">OPS-00001</h3>
+          <span id="detail-priority-badge" class="badge">Medium</span>
+          <span id="detail-status-badge" class="badge">Outstanding</span>
+          <span id="detail-sla-badge" class="badge">On Track</span>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close="detail-modal-backdrop"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body" id="detail-modal-body">
+        <!-- Populated dynamically by problems.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Team Member -->
+  <div id="member-modal-backdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="member-modal-title" class="modal-title">Add Team Member</h3>
+        <button type="button" class="icon-btn modal-close" data-close="member-modal-backdrop"><i data-lucide="x"></i></button>
+      </div>
+      <form id="member-form">
+        <input type="hidden" id="mem-id" />
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="mem-name">Full Name</label>
+              <input id="mem-name" class="form-control" type="text" required minlength="2" maxlength="80" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mem-email">Work Email</label>
+              <input id="mem-email" class="form-control" type="email" required maxlength="120" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mem-role">Role</label>
+              <select id="mem-role" class="form-control" required>
+                <option value="Team Member">Team Member</option>
+                <option value="Administrator">Administrator</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mem-title">Job Title</label>
+              <input id="mem-title" class="form-control" type="text" maxlength="80" placeholder="Operations Specialist" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="mem-password">Password <span id="mem-pwd-hint" class="form-help">(min 8 chars)</span></label>
+              <input id="mem-password" class="form-control" type="password" minlength="8" maxlength="128" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close" data-close="member-modal-backdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Category -->
+  <div id="category-modal-backdrop" class="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Category</h3>
+        <button type="button" class="icon-btn modal-close" data-close="category-modal-backdrop"><i data-lucide="x"></i></button>
+      </div>
+      <form id="category-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="cat-name">Category Name</label>
+              <input id="cat-name" class="form-control" type="text" required minlength="2" maxlength="60" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="cat-desc">Description</label>
+              <input id="cat-desc" class="form-control" type="text" maxlength="240" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="cat-subs">Subcategories (comma-separated)</label>
+              <input id="cat-subs" class="form-control" type="text" placeholder="e.g., Network, Hardware, Access" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close" data-close="category-modal-backdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/vendor/lucide/lucide.min.js"></script>
+  <script src="/vendor/chart.js/chart.umd.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/notifications.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/problems.js"></script>
+  <script src="/js/analytics.js"></script>
+  <script src="/js/reports.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+OpsLog Pro — Engineering & AI Development Notes
+=================================================
+
+1. Technologies and Libraries Used (and Purpose of Each Dependency)
+-----------------------------------------------------------------
+Production Dependencies:
+- express (^4.21.2): HTTP routing, middleware composition, and static asset serving.
+- socket.io (^4.8.1): Real-time bidirectional WebSocket/polling updates for new critical alerts, assignments, resolutions, SLA warnings, and live workspace refreshes.
+- better-sqlite3 (^13.2.0): Fast, synchronous, transactional SQLite driver with native online hot backup support (`db.backup()`).
+- zod (^3.24.2): Declarative runtime schema validation for request bodies, query strings, and URL parameters.
+- helmet (^8.0.0): Sets hardened HTTP security headers including Content Security Policy (`script-src 'self'`).
+- express-rate-limit (^7.5.0): IP-based throttling for API endpoints and stricter brute-force protection on authentication routes.
+- express-session (^1.18.1): Server-side session lifecycle management paired with a custom SQLite session store (`config/sessionStore.js`).
+- cookie-parser (^1.4.7): Parses request cookies cleanly for session and security middleware.
+- bcrypt (^6.0.0): Adaptive salted password hashing; plaintext passwords are never stored.
+- multer (^2.1.1): Controlled multipart file upload parsing (memory-buffered with file count and byte size limits).
+- pdfkit (^0.16.0): Programmatic generation of structured, multi-page executive PDF reports directly from SQLite query results.
+- csv-stringify (^6.5.2): RFC 4180-compliant CSV serialization for filtered and bulk problem exports.
+- pino (^9.6.0): Low-overhead structured JSON logging with automatic redaction of cookies, authorization headers, and password fields.
+- dotenv (^16.4.7): Loads environment-based configuration from `.env` when present.
+- chart.js (^4.4.8): Client-side Canvas charting library vendored locally via Express static route for offline reliability.
+- lucide (^0.475.0): Crisp SVG icon library vendored locally via Express static route.
+
+Development Dependencies:
+- supertest (^7.0.0): In-process HTTP assertions against the Express application during automated tests.
+- Node.js built-in test runner (`node --test`): Zero-dependency test execution for auth, problem lifecycle, analytics, SLA, and export suites.
+
+2. Architecture Decisions
+-------------------------
+- Modular Separation: Routes strictly handle HTTP parsing, Zod validation, and RBAC guards, delegating all business logic and SQLite transactions to `services/`.
+- App Factory (`app.js`) vs Entrypoint (`server.js`): Exporting `createApp({ dbPath, enableTimers })` allows integration tests to spin up isolated temporary SQLite databases and clean up Socket.IO/timers deterministically without port or state collisions.
+- Vendored Frontend Assets: Serving Chart.js and Lucide directly from `node_modules` under `/vendor/` ensures zero external CDN dependency, fast local loading, and strict CSP compliance (`script-src 'self'`).
+- Vanilla Frontend Modules: Splitting `api.js`, `theme.js`, `notifications.js`, `dashboard.js`, `problems.js`, `analytics.js`, `reports.js`, and `app.js` keeps state localized without a build step or heavy SPA framework.
+
+3. Database Design
+------------------
+- Normalized relational SQLite schema (`database/schema.sql`) with `PRAGMA foreign_keys = ON` and `PRAGMA journal_mode = WAL`.
+- Core tables: `users`, `categories`, `problems`, `problem_activity`, `notifications`, `attachments`, `application_settings`, `sla_settings`, `saved_filters`, `sessions`, and `schema_migrations`.
+- Sequential human-readable issue identifiers (`OPS-00001`, etc.) generated inside a SQLite transaction to guarantee uniqueness under concurrent submissions.
+- Audit log (`problem_activity`) is append-only and separated from current mutable problem state, preserving original reports and full change history across edits and reopens.
+- Notifications include an optional unique `dedupe_key` (`sla_approaching:<issue_id>:<user_id>:<reopen_count>`) so periodic SLA sweeps never spam duplicate alerts for the same SLA cycle.
+
+4. Security Approach
+--------------------
+- No hardcoded default admin password: first-run setup detects zero Administrators and unlocks a one-time `/api/auth/setup` flow, which locks permanently (`409`) once completed.
+- Session fixation mitigation via `req.session.regenerate()` on login/setup, `httpOnly` + `sameSite: 'lax'` cookies, and SQLite persistence.
+- CSRF protection via per-session random tokens verified with `crypto.timingSafeEqual` on all authenticated state-changing requests.
+- Upload defense-in-depth: extension + MIME whitelist, magic-byte inspection (`verifyFileMagicBytes`), rejection of PE/ELF headers and null bytes in text/CSV uploads, server-generated UUID filenames, storage in `./uploads/` outside `public/`, and authorized downloads with `X-Content-Type-Options: nosniff`.
+- CSV formula injection mitigation by prefixing leading `=`, `+`, `-`, `@`, tab, or CR characters in exported cells.
+
+5. Categorization Strategy
+--------------------------
+- Seeded 8 core operational categories (`Equipment`, `Facilities`, `IT & Software`, `People & Scheduling`, `Process`, `Supplies`, `Safety`, `Other`) with curated subcategories stored as JSON arrays in `categories.subcategories_json`.
+- Administrators can add new categories or toggle active status in Settings; problems reference `category_id` via foreign key so renaming/disabling never orphans historical records.
+
+6. Duplicate Detection Strategy
+-------------------------------
+- Implemented in `services/duplicate.service.js` using deterministic text normalization, English stop-word filtering, lightweight stem normalization (`-ing`, `-ed`, `-es`, `-s`), and a weighted Jaccard + Sorensen-Dice token similarity score (`0.45 * Jaccard + 0.55 * Dice`) with a small same-category boost (`+0.08`).
+- Compared against open problems from the last 90 days.
+- Results are surfaced as non-blocking warnings during problem drafting (`POST /api/problems/check-duplicates`) and returned alongside newly created issues (`similarProblems`), never auto-discarding user reports.
+
+7. Why No External LLM Is Required
+----------------------------------
+- Structured operational categorization, SLA countdowns, recurring issue clustering, and period-over-period comparisons are deterministic, auditable math and relational queries over real database rows.
+- Token-based similarity matching runs locally in sub-millisecond time with zero API latency, zero external data leakage of internal incident details, zero token costs, and 100% offline reliability on a team laptop.
+
+8. Why the Application Is Not Agentic
+-------------------------------------
+- OpsLog Pro is a deterministic human-in-the-loop operations workflow tool, not an autonomous agent.
+- Overdue problems are explicitly flagged and surfaced to humans rather than auto-resolved; duplicate matches are advisory only; status changes, assignments, and resolutions require explicit authorized user actions and are recorded against that user in the audit log.
+
+9. AI-Assisted Development Tools Actually Used
+----------------------------------------------
+- Built using Antigravity (Gemini-powered coding assistant) inside the local Windows workspace (`c:\Users\DELL\Downloads\Opslog`) with file editing and command execution tools to scaffold modules, write the frontend/backend codebase, and run and verify the automated `node --test` + `supertest` test suite.
+- No external AI APIs or SDKs are called by the OpsLog Pro runtime application itself.
+
+10. Approximate Token Budget Allocation
+---------------------------------------
+- Architecture, database schema, and backend services/routes: ~40%
+- Frontend UI, CSS theme systems (Galaxy & Nature), and Chart.js/Socket.IO integration: ~35%
+- Automated integration testing, debugging, and verification: ~15%
+- Documentation (`README.md`, `ai-notes.txt`): ~10%
+
+11. Features Excluded and Why
+-----------------------------
+- External Email / Slack / Webhook notifications: Excluded to keep the platform self-contained, zero-secret locally, and free of third-party SMTP/API dependencies.
+- Rich-text / HTML problem descriptions: Excluded in favor of plain text with strict HTML escaping to eliminate stored XSS risk and simplify CSV/PDF rendering and token similarity matching.
+- Client-side SPA framework (React/Next.js): Explicitly excluded per stack constraints in favor of lightweight, build-free Vanilla JavaScript.

@@ -1,0 +1,98 @@
+/* OpsLog Pro Theme System — Galaxy (Default) & Nature */
+
+:root,
+[data-theme="galaxy"] {
+  --theme-name: "galaxy";
+  --bg-primary: #090D20;
+  --bg-secondary: #111832;
+  --bg-card: #182344;
+  --bg-card-elevated: #1D2A52;
+  --bg-glass: rgba(24, 35, 68, 0.78);
+  --bg-input: #0E152E;
+  --bg-hover: rgba(183, 164, 255, 0.09);
+
+  --accent-primary: #B7A4FF;
+  --accent-secondary: #8170EA;
+  --accent-contrast: #090D20;
+  --accent-glow: rgba(183, 164, 255, 0.22);
+
+  --text-primary: #F3F4FF;
+  --text-secondary: #D4D9F2;
+  --text-muted: #A4ADCA;
+
+  --border-color: #29365C;
+  --border-strong: #3A4B7D;
+
+  --status-success: #8EE0C1;
+  --status-success-bg: rgba(142, 224, 193, 0.14);
+  --status-warning: #F7C97E;
+  --status-warning-bg: rgba(247, 201, 126, 0.15);
+  --status-danger: #FF8A9E;
+  --status-danger-bg: rgba(255, 138, 158, 0.15);
+  --status-info: #89B8FF;
+  --status-info-bg: rgba(137, 184, 255, 0.15);
+
+  --ambient-gradient:
+    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(129, 112, 234, 0.22), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 88% 8%, rgba(183, 164, 255, 0.14), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(142, 224, 193, 0.06), transparent 50%);
+
+  --shadow-sm: 0 2px 8px rgba(4, 7, 18, 0.35);
+  --shadow-md: 0 10px 30px rgba(4, 7, 18, 0.5);
+  --shadow-lg: 0 20px 50px rgba(3, 5, 14, 0.65);
+
+  --chart-1: #B7A4FF;
+  --chart-2: #8170EA;
+  --chart-3: #8EE0C1;
+  --chart-4: #89B8FF;
+  --chart-5: #F7C97E;
+  --chart-6: #FF8A9E;
+}
+
+[data-theme="nature"] {
+  --theme-name: "nature";
+  --bg-primary: #101D18;
+  --bg-secondary: #172920;
+  --bg-card: #20382B;
+  --bg-card-elevated: #274435;
+  --bg-glass: rgba(32, 56, 43, 0.82);
+  --bg-input: #13221C;
+  --bg-hover: rgba(167, 201, 155, 0.10);
+
+  --accent-primary: #A7C99B;
+  --accent-secondary: #789B72;
+  --accent-contrast: #101D18;
+  --accent-glow: rgba(167, 201, 155, 0.22);
+
+  --text-primary: #F0F5EB;
+  --text-secondary: #D7E4D1;
+  --text-muted: #B1C2AC;
+
+  --border-color: #344B39;
+  --border-strong: #48664E;
+
+  --status-success: #9AD7A6;
+  --status-success-bg: rgba(154, 215, 166, 0.15);
+  --status-warning: #E5C17B;
+  --status-warning-bg: rgba(229, 193, 123, 0.16);
+  --status-danger: #E9968A;
+  --status-danger-bg: rgba(233, 150, 138, 0.16);
+  --status-info: #93C9C2;
+  --status-info-bg: rgba(147, 201, 194, 0.15);
+
+  --ambient-gradient:
+    radial-gradient(ellipse 80% 50% at 12% -10%, rgba(120, 155, 114, 0.22), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 90% 10%, rgba(167, 201, 155, 0.14), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(154, 215, 166, 0.06), transparent 50%);
+
+  --shadow-sm: 0 2px 8px rgba(7, 14, 11, 0.35);
+  --shadow-md: 0 10px 30px rgba(7, 14, 11, 0.45);
+  --shadow-lg: 0 20px 50px rgba(5, 10, 8, 0.6);
+
+  --chart-1: #A7C99B;
+  --chart-2: #789B72;
+  --chart-3: #9AD7A6;
+  --chart-4: #93C9C2;
+  --chart-5: #E5C17B;
+  --chart-6: #E9968A;
+}
